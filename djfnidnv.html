@@ -1,0 +1,673 @@
+﻿<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Ultimativ Lektiehjælper · AI Assistent</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #0d1117);
+            min-height: 100vh;
+            color: #e6edf3;
+            padding: 20px;
+        }
+        .container { max-width: 1300px; margin: 0 auto; position: relative; }
+        
+        .language-selector {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            gap: 8px;
+            background: #161b22;
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid #30363d;
+        }
+        .lang-btn {
+            background: none;
+            border: none;
+            color: #8b949e;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+        .lang-btn.active {
+            background: #00ff88;
+            color: #0d1117;
+        }
+        .lang-btn:hover:not(.active) {
+            background: #30363d;
+            color: #e6edf3;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #00ff88, #00b4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #8b949e;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 10px 18px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px 8px 0 0;
+            color: #8b949e;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: none;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .tab-btn.active {
+            background: #0d1117;
+            color: #00ff88;
+            border-color: #00ff88;
+            box-shadow: 0 -2px 0 #00ff88;
+        }
+        
+        .tab-content {
+            display: none;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 0 10px 10px 10px;
+            padding: 20px;
+        }
+        
+        .tab-content.active { display: block; }
+        
+        textarea, input {
+            width: 100%;
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 10px;
+            padding: 12px;
+            color: #e6edf3;
+            font-size: 0.95rem;
+            resize: vertical;
+            margin: 10px 0;
+        }
+        
+        textarea:focus, input:focus {
+            border-color: #00ff88;
+            outline: none;
+        }
+        
+        .output-box {
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            min-height: 180px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00ff88, #00b4ff);
+            border: none;
+            border-radius: 8px;
+            color: #0d1117;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 4px;
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0,255,136,0.3);
+        }
+        
+        .step-box {
+            background: #161b22;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            border-left: 3px solid #00b4ff;
+        }
+        
+        .grammar-error {
+            background: rgba(255,68,68,0.15);
+            border-left: 3px solid #ff4444;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+        }
+        
+        .grammar-fix { color: #00ff88; }
+        
+        .quiz-question {
+            background: #161b22;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .quiz-options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .quiz-option {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quiz-option:hover {
+            background: #30363d;
+            transform: scale(1.02);
+        }
+        
+        .quiz-correct { color: #00ff88; }
+        .quiz-wrong { color: #ff4444; }
+        
+        .summary-stats {
+            display: flex;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        
+        .stat-card {
+            background: #161b22;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+        
+        .quick-btn {
+            padding: 6px 14px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 20px;
+            color: #8b949e;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .quick-btn:hover {
+            background: #30363d;
+            color: #e6edf3;
+        }
+        
+        .dictionary-word {
+            font-size: 1.8rem;
+            color: #00ff88;
+            margin-bottom: 8px;
+        }
+        
+        .word-class {
+            display: inline-block;
+            background: #00b4ff;
+            color: #0d1117;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 5px 0;
+        }
+        
+        .loading {
+            color: #ffd700;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse { 0%,100%{ opacity: 1; } 50%{ opacity: 0.5; } }
+        
+        hr { border-color: #30363d; margin: 10px 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="language-selector">
+        <button class="lang-btn active" data-lang="da">🇩🇰 Dansk</button>
+        <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+        <button class="lang-btn" data-lang="de">🇩🇪 Deutsch</button>
+    </div>
+    
+    <h1 id="mainTitle">📚 ULTIMATIV LEKTIEHJÆLPER</h1>
+    <div class="subtitle" id="subtitleText">AI-drevet assistent · Forklarer, retter, quizzer</div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="explain" id="tabExplainBtn">📖 Trin-for-trin</button>
+        <button class="tab-btn" data-tab="grammar" id="tabGrammarBtn">✍️ Grammatik</button>
+        <button class="tab-btn" data-tab="summary" id="tabSummaryBtn">📝 Opsummering</button>
+        <button class="tab-btn" data-tab="quiz" id="tabQuizBtn">🎯 Quiz</button>
+        <button class="tab-btn" data-tab="dictionary" id="tabDictBtn">📕 Ordbog</button>
+    </div>
+    
+    <!-- TRIN-FOR-TRIN -->
+    <div class="tab-content active" id="tab-explain">
+        <h2 id="explainTitle">📖 Indsæt din opgave</h2>
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="insertExample('math')">📐 4 × 12</button>
+            <button class="quick-btn" onclick="insertExample('percent')">📊 Procent</button>
+            <button class="quick-btn" onclick="insertExample('area')">🔵 Areal</button>
+        </div>
+        <textarea id="explainInput" placeholder="F.eks: Hvad er 4 gange 12?&#10;Eller: Hvordan finder man 20% af 500?"></textarea>
+        <button onclick="explainTask()" id="explainBtn">🔍 FÅ FORKLARING</button>
+        <button onclick="document.getElementById('explainInput').value = ''" id="clearExplainBtn">🗑️ Ryd</button>
+        <div class="output-box" id="explainOutput">
+            <em id="explainPlaceholder">Din trin-for-trin forklaring vises her...</em>
+        </div>
+    </div>
+    
+    <!-- GRAMMATIK -->
+    <div class="tab-content" id="tab-grammar">
+        <h2 id="grammarTitle">✍️ Tjek dansk grammatik</h2>
+        <textarea id="grammarInput" placeholder="Indsæt dansk tekst..."></textarea>
+        <button onclick="checkGrammar()" id="checkGrammarBtn">🔍 TJEK GRAMMATIK</button>
+        <button onclick="document.getElementById('grammarInput').value = ''" id="clearGrammarBtn">🗑️ Ryd</button>
+        <div class="output-box" id="grammarOutput">
+            <em id="grammarPlaceholder">Rettelser og forklaringer vises her...</em>
+        </div>
+    </div>
+    
+    <!-- OPSUMMERING -->
+    <div class="tab-content" id="tab-summary">
+        <h2 id="summaryTitle">📝 Opsummering</h2>
+        <textarea id="summaryInput" placeholder="Indsæt lang tekst..."></textarea>
+        <button onclick="generateSummary()" id="summaryBtn">📋 OPSUMMÉR</button>
+        <div class="summary-stats">
+            <div class="stat-card"><div class="stat-number" id="wordCount">0</div><div id="wordCountLabel">Ord i alt</div></div>
+            <div class="stat-card"><div class="stat-number" id="summaryLength">0</div><div id="summaryLengthLabel">Opsummering</div></div>
+            <div class="stat-card"><div class="stat-number" id="reductionPercent">0%</div><div id="reductionLabel">Reduceret</div></div>
+        </div>
+        <div class="output-box" id="summaryOutput"><em id="summaryPlaceholder">Opsummering vises her...</em></div>
+    </div>
+    
+    <!-- QUIZ -->
+    <div class="tab-content" id="tab-quiz">
+        <h2 id="quizTitle">🎯 Quiz - vælg det rigtige svar</h2>
+        <textarea id="quizInput" placeholder="Indsæt tekst til quiz..."></textarea>
+        <button onclick="initQuiz()" id="startQuizBtn">🎲 START QUIZ</button>
+        <div id="quizArea"></div>
+    </div>
+    
+    <!-- ORDBOG -->
+    <div class="tab-content" id="tab-dictionary">
+        <h2 id="dictTitle">📕 Ordbog</h2>
+        <div style="display: flex; gap: 8px;">
+            <input type="text" id="dictionaryInput" placeholder="Skriv et ord...">
+            <button onclick="lookupWord()" id="lookupBtn">🔍 SLÅ OP</button>
+        </div>
+        <div class="output-box" id="dictionaryOutput">
+            <em id="dictPlaceholder">Skriv et ord og tryk SLÅ OP...</em>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // ========== SPROGVÆLGER MED FULD OVERSÆTTELSE ==========
+    let currentLang = 'da';
+    
+    const texts = {
+        da: {
+            mainTitle: "📚 ULTIMATIV LEKTIEHJÆLPER",
+            subtitle: "AI-drevet assistent · Forklarer, retter, quizzer",
+            tabExplain: "📖 Trin-for-trin", tabGrammar: "✍️ Grammatik", tabSummary: "📝 Opsummering", tabQuiz: "🎯 Quiz", tabDict: "📕 Ordbog",
+            explainTitle: "📖 Indsæt din opgave", explainBtn: "🔍 FÅ FORKLARING", clearExplainBtn: "🗑️ Ryd", explainPlaceholder: "Din trin-for-trin forklaring vises her...",
+            grammarTitle: "✍️ Tjek dansk grammatik", checkGrammarBtn: "🔍 TJEK GRAMMATIK", clearGrammarBtn: "🗑️ Ryd", grammarPlaceholder: "Rettelser og forklaringer vises her...",
+            summaryTitle: "📝 Opsummering", summaryBtn: "📋 OPSUMMÉR", summaryPlaceholder: "Opsummering vises her...",
+            wordCountLabel: "Ord i alt", summaryLengthLabel: "Opsummering", reductionLabel: "Reduceret",
+            quizTitle: "🎯 Quiz - vælg det rigtige svar", startQuizBtn: "🎲 START QUIZ",
+            dictTitle: "📕 Ordbog", lookupBtn: "🔍 SLÅ OP", dictPlaceholder: "Skriv et ord og tryk SLÅ OP..."
+        },
+        en: {
+            mainTitle: "📚 ULTIMATE HOMEWORK HELPER",
+            subtitle: "AI-powered assistant · Explains, corrects, quizzes",
+            tabExplain: "📖 Step-by-step", tabGrammar: "✍️ Grammar", tabSummary: "📝 Summarize", tabQuiz: "🎯 Quiz", tabDict: "📕 Dictionary",
+            explainTitle: "📖 Enter your task", explainBtn: "🔍 GET EXPLANATION", clearExplainBtn: "🗑️ Clear", explainPlaceholder: "Your step-by-step explanation will appear here...",
+            grammarTitle: "✍️ Check Danish grammar", checkGrammarBtn: "🔍 CHECK GRAMMAR", clearGrammarBtn: "🗑️ Clear", grammarPlaceholder: "Corrections and explanations appear here...",
+            summaryTitle: "📝 Summarize", summaryBtn: "📋 SUMMARIZE", summaryPlaceholder: "Summary will appear here...",
+            wordCountLabel: "Total words", summaryLengthLabel: "Summary", reductionLabel: "Reduced",
+            quizTitle: "🎯 Quiz - choose the right answer", startQuizBtn: "🎲 START QUIZ",
+            dictTitle: "📕 Dictionary", lookupBtn: "🔍 LOOK UP", dictPlaceholder: "Type a word and press LOOK UP..."
+        },
+        de: {
+            mainTitle: "📚 ULTIMATIVE HAUSAUFGABENHILFE",
+            subtitle: "KI-gestützt · Erklärt, korrigiert, quizzt",
+            tabExplain: "📖 Schritt-für-Schritt", tabGrammar: "✍️ Grammatik", tabSummary: "📝 Zusammenfassen", tabQuiz: "🎯 Quiz", tabDict: "📕 Wörterbuch",
+            explainTitle: "📖 Aufgabe eingeben", explainBtn: "🔍 ERKLÄRUNG", clearExplainBtn: "🗑️ Löschen", explainPlaceholder: "Deine Schritt-für-Schritt-Erklärung erscheint hier...",
+            grammarTitle: "✍️ Dänische Grammatik prüfen", checkGrammarBtn: "🔍 GRAMMATIK PRÜFEN", clearGrammarBtn: "🗑️ Löschen", grammarPlaceholder: "Korrekturen und Erklärungen erscheinen hier...",
+            summaryTitle: "📝 Zusammenfassen", summaryBtn: "📋 ZUSAMMENFASSEN", summaryPlaceholder: "Zusammenfassung erscheint hier...",
+            wordCountLabel: "Wörter insgesamt", summaryLengthLabel: "Zusammenfassung", reductionLabel: "Reduziert",
+            quizTitle: "🎯 Quiz - wähle die richtige Antwort", startQuizBtn: "🎲 QUIZ STARTEN",
+            dictTitle: "📕 Wörterbuch", lookupBtn: "🔍 NACHschLAGEN", dictPlaceholder: "Gib ein Wort ein und drücke NACHschLAGEN..."
+        }
+    };
+    
+    function updateUILanguage() {
+        const t = texts[currentLang];
+        document.getElementById('mainTitle').innerHTML = t.mainTitle;
+        document.getElementById('subtitleText').innerHTML = t.subtitle;
+        document.getElementById('tabExplainBtn').innerHTML = t.tabExplain;
+        document.getElementById('tabGrammarBtn').innerHTML = t.tabGrammar;
+        document.getElementById('tabSummaryBtn').innerHTML = t.tabSummary;
+        document.getElementById('tabQuizBtn').innerHTML = t.tabQuiz;
+        document.getElementById('tabDictBtn').innerHTML = t.tabDict;
+        document.getElementById('explainTitle').innerHTML = t.explainTitle;
+        document.getElementById('explainBtn').innerHTML = t.explainBtn;
+        document.getElementById('clearExplainBtn').innerHTML = t.clearExplainBtn;
+        document.getElementById('explainPlaceholder').innerHTML = t.explainPlaceholder;
+        document.getElementById('grammarTitle').innerHTML = t.grammarTitle;
+        document.getElementById('checkGrammarBtn').innerHTML = t.checkGrammarBtn;
+        document.getElementById('clearGrammarBtn').innerHTML = t.clearGrammarBtn;
+        document.getElementById('grammarPlaceholder').innerHTML = t.grammarPlaceholder;
+        document.getElementById('summaryTitle').innerHTML = t.summaryTitle;
+        document.getElementById('summaryBtn').innerHTML = t.summaryBtn;
+        document.getElementById('summaryPlaceholder').innerHTML = t.summaryPlaceholder;
+        document.getElementById('wordCountLabel').innerHTML = t.wordCountLabel;
+        document.getElementById('summaryLengthLabel').innerHTML = t.summaryLengthLabel;
+        document.getElementById('reductionLabel').innerHTML = t.reductionLabel;
+        document.getElementById('quizTitle').innerHTML = t.quizTitle;
+        document.getElementById('startQuizBtn').innerHTML = t.startQuizBtn;
+        document.getElementById('dictTitle').innerHTML = t.dictTitle;
+        document.getElementById('lookupBtn').innerHTML = t.lookupBtn;
+        document.getElementById('dictPlaceholder').innerHTML = t.dictPlaceholder;
+    }
+    
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentLang = btn.dataset.lang;
+            updateUILanguage();
+        });
+    });
+    
+    function insertExample(type) {
+        const input = document.getElementById('explainInput');
+        if (type === 'math') input.value = 'Hvad er 4 gange 12? Forklar hvordan jeg regner det ud.';
+        if (type === 'percent') input.value = 'Hvordan finder man 20% af 500? Forklar trin for trin.';
+        if (type === 'area') input.value = 'Hvordan finder man arealet af en cirkel med radius 5 cm?';
+    }
+    
+    // ========== TRIN-FOR-TRIN MED SPECIFIKKE LØSNINGER ==========
+    function explainTask() {
+        const input = document.getElementById('explainInput').value.trim().toLowerCase();
+        const output = document.getElementById('explainOutput');
+        if (!input) { output.innerHTML = '<em style="color:#ff4444;">Indsæt en opgave!</em>'; return; }
+        output.innerHTML = '<span class="loading">⏳ Analyserer...</span>';
+        
+        setTimeout(() => {
+            // 4 gange 12
+            if ((input.includes('4') && input.includes('12') && (input.includes('gange') || input.includes('×'))) || 
+                (input.includes('four') && input.includes('twelve'))) {
+                output.innerHTML = `
+                    <div class="step-box"><strong>📌 Trin 1:</strong> Forstå regnestykket: 4 × 12 = 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 (12 gange)</div>
+                    <div class="step-box"><strong>📌 Trin 2:</strong> Brug 10'er-reglen: 4 × 10 = 40</div>
+                    <div class="step-box"><strong>📌 Trin 3:</strong> Læg de resterende til: 4 × 2 = 8</div>
+                    <div class="step-box"><strong>📌 Trin 4:</strong> Læg sammen: 40 + 8 = <strong style="color:#00ff88;">48</strong></div>
+                    <div class="step-box"><strong>💡 Tjek:</strong> 12 + 12 + 12 + 12 = 48. Korrekt!</div>
+                `;
+            }
+            // Procent
+            else if (input.includes('procent') || input.includes('%') || (input.includes('percent') && currentLang !== 'da')) {
+                output.innerHTML = `
+                    <div class="step-box"><strong>📌 Trin 1:</strong> Skriv procenten som decimal: 20% = 20/100 = 0,20</div>
+                    <div class="step-box"><strong>📌 Trin 2:</strong> Gang decimalen med tallet: 0,20 × 500</div>
+                    <div class="step-box"><strong>📌 Trin 3:</strong> Først 0,20 × 500 = 20 × 5 = 100</div>
+                    <div class="step-box"><strong>✅ Svar:</strong> 20% af 500 er <strong style="color:#00ff88;">100</strong></div>
+                    <div class="step-box"><strong>💡 Husk:</strong> Procent = "per hundrede" - divider med 100 først!</div>
+                `;
+            }
+            // Areal af cirkel
+            else if (input.includes('cirkel') || input.includes('areal') || input.includes('radius')) {
+                output.innerHTML = `
+                    <div class="step-box"><strong>📌 Trin 1:</strong> Formel for cirkels areal: A = π × r²</div>
+                    <div class="step-box"><strong>📌 Trin 2:</strong> Find radius: r = 5 cm</div>
+                    <div class="step-box"><strong>📌 Trin 3:</strong> Beregn r²: 5 × 5 = 25</div>
+                    <div class="step-box"><strong>📌 Trin 4:</strong> Gang med π (≈ 3,14): 3,14 × 25 = 78,5</div>
+                    <div class="step-box"><strong>✅ Svar:</strong> Arealet er <strong style="color:#00ff88;">78,5 cm²</strong></div>
+                `;
+            }
+            else {
+                output.innerHTML = `
+                    <div class="step-box"><strong>📌 1.</strong> Læs opgaven grundigt - understreg nøgleord.</div>
+                    <div class="step-box"><strong>📌 2.</strong> Find ud af hvad du skal finde.</div>
+                    <div class="step-box"><strong>📌 3.</strong> Brug relevante formler/regler.</div>
+                    <div class="step-box"><strong>📌 4.</strong> Løs trin for trin - skriv mellemregninger.</div>
+                    <div class="step-box"><strong>📌 5.</strong> Tjek dit svar - giver det mening?</div>
+                `;
+            }
+        }, 400);
+    }
+    
+    // ========== GRAMMATIK ==========
+    function checkGrammar() {
+        const input = document.getElementById('grammarInput').value;
+        const output = document.getElementById('grammarOutput');
+        if (!input) { output.innerHTML = '<em style="color:#ff4444;">Indsæt tekst!</em>'; return; }
+        output.innerHTML = '<span class="loading">⏳ Tjekker...</span>';
+        
+        setTimeout(() => {
+            let corrected = input;
+            let errors = [];
+            
+            if (input.includes('spiste en æblen')) {
+                corrected = corrected.replace('spiste en æblen', 'spiste et æble');
+                errors.push({ error: 'en æblen', fix: 'et æble', reason: 'Æble er intetkøn: et æble.' });
+            } else if (input.includes('æblen')) {
+                corrected = corrected.replace('æblen', 'æble');
+                errors.push({ error: 'æblen', fix: 'æble', reason: 'Ental af æble: et æble.' });
+            }
+            
+            if (input.includes('Mig og min ven')) {
+                corrected = corrected.replace('Mig og min ven', 'Min ven og jeg');
+                errors.push({ error: 'Mig og min ven', fix: 'Min ven og jeg', reason: 'Subjekt = jeg, ikke mig.' });
+            }
+            
+            if (input.includes('så kom en hund')) {
+                corrected = corrected.replace('så kom en hund', 'da en hund kom forbi');
+                errors.push({ error: 'så kom en hund', fix: 'da en hund kom forbi', reason: 'Brug "da" for samtidighed.' });
+            }
+            
+            if (errors.length === 0) errors.push({ error: '-', fix: '-', reason: 'Ingen tydelige fejl.' });
+            
+            let html = `<h3 style="color:#00ff88;">✅ Rettet tekst:</h3><div style="background:#0d1117;padding:12px;border-radius:8px;margin-bottom:15px;">${corrected}</div>`;
+            html += `<h3 style="color:#00ff88;">📝 Forklaringer:</h3>`;
+            errors.forEach(e => {
+                html += `<div class="grammar-error"><strong>❌ Fejl:</strong> "${e.error}"<br><strong>✅ Rettelse:</strong> <span class="grammar-fix">"${e.fix}"</span><br><strong>💡 Hvorfor:</strong> ${e.reason}</div>`;
+            });
+            output.innerHTML = html;
+        }, 400);
+    }
+    
+    // ========== OPSUMMERING ==========
+    function generateSummary() {
+        const input = document.getElementById('summaryInput').value.trim();
+        const output = document.getElementById('summaryOutput');
+        if (!input) { output.innerHTML = '<em style="color:#ff4444;">Indsæt tekst!</em>'; return; }
+        const words = input.split(/\s+/).length;
+        document.getElementById('wordCount').innerText = words;
+        output.innerHTML = '<span class="loading">⏳ Opsummerer...</span>';
+        
+        setTimeout(() => {
+            const sentences = input.split(/[.!?]+/).filter(s => s.trim().length > 5);
+            let summary = sentences.slice(0, 3).join('. ') + '.';
+            if (summary.length < 20 && sentences.length > 1) summary = sentences[0] + '. ' + sentences[sentences.length-1] + '.';
+            const sumWords = summary.split(/\s+/).length;
+            document.getElementById('summaryLength').innerText = sumWords;
+            document.getElementById('reductionPercent').innerText = Math.round((1 - sumWords/words) * 100) + '%';
+            output.innerHTML = `<h3 style="color:#00ff88;">📋 Opsummering:</h3><p>${summary}</p>`;
+        }, 400);
+    }
+    
+    // ========== QUIZ ==========
+    let activeQuiz = { questions: [], currentIndex: 0, pendingWrong: [] };
+    
+    function initQuiz() {
+        const text = document.getElementById('quizInput').value.trim();
+        if (!text) { document.getElementById('quizArea').innerHTML = '<p style="color:#ff4444;">Indsæt tekst først!</p>'; return; }
+        
+        const sentences = text.split(/[.!?]+/).filter(s => s.trim().split(' ').length > 3);
+        let questions = [];
+        for (let i = 0; i < Math.min(sentences.length, 6); i++) {
+            const s = sentences[i].trim();
+            const words = s.split(' ');
+            const keyword = words.find(w => w.length > 4) || words[0];
+            const correct = keyword.replace(/[^a-zA-ZæøåÆØÅ]/g, '');
+            if (!correct) continue;
+            const fakeOptions = ['derfor', 'mennesker', 'havet', 'fiskeri', 'plastik'];
+            let options = [correct];
+            while (options.length < 3) {
+                let fake = fakeOptions[Math.floor(Math.random() * fakeOptions.length)];
+                if (!options.includes(fake) && fake !== correct) options.push(fake);
+            }
+            options.sort(() => Math.random() - 0.5);
+            questions.push({ question: `Hvad handler denne sætning om: "${s.substring(0, 60)}..."?`, correct: correct, options: options });
+        }
+        if (questions.length === 0) questions.push({ question: 'Hvad er hovedemnet?', correct: 'hovedemnet', options: ['biemne', 'titlen', 'hovedemnet'] });
+        
+        activeQuiz = { questions: questions, currentIndex: 0, pendingWrong: [] };
+        renderQuizQuestion();
+    }
+    
+    function renderQuizQuestion() {
+        const quizDiv = document.getElementById('quizArea');
+        if (activeQuiz.currentIndex >= activeQuiz.questions.length) {
+            if (activeQuiz.pendingWrong.length > 0) {
+                activeQuiz.questions = activeQuiz.pendingWrong;
+                activeQuiz.pendingWrong = [];
+                activeQuiz.currentIndex = 0;
+                renderQuizQuestion();
+                return;
+            } else {
+                quizDiv.innerHTML = '<div class="quiz-question"><h3 style="color:#00ff88;">🎉 Tillykke! Du har svaret rigtigt på alle spørgsmål!</h3></div>';
+                return;
+            }
+        }
+        const q = activeQuiz.questions[activeQuiz.currentIndex];
+        let html = `<div class="quiz-progress">Spørgsmål ${activeQuiz.currentIndex+1} / ${activeQuiz.questions.length}</div>`;
+        html += `<div class="quiz-question"><strong>${q.question}</strong></div><div class="quiz-options">`;
+        q.options.forEach(opt => { html += `<div class="quiz-option" onclick="checkQuizAnswer('${opt.replace(/'/g, "\\'")}')">${opt}</div>`; });
+        html += `</div><div id="quizFeedback" class="quiz-feedback"></div>`;
+        quizDiv.innerHTML = html;
+    }
+    
+    function checkQuizAnswer(selected) {
+        const q = activeQuiz.questions[activeQuiz.currentIndex];
+        const feedbackDiv = document.getElementById('quizFeedback');
+        if (selected === q.correct) {
+            feedbackDiv.innerHTML = '<span class="quiz-correct">✅ Rigtigt! Godt klaret!</span>';
+            activeQuiz.currentIndex++;
+            setTimeout(() => renderQuizQuestion(), 1200);
+        } else {
+            feedbackDiv.innerHTML = `<span class="quiz-wrong">❌ Forkert. Korrekt svar: "${q.correct}". Spørgsmålet kommer igen senere.</span>`;
+            activeQuiz.pendingWrong.push(q);
+            activeQuiz.currentIndex++;
+            setTimeout(() => renderQuizQuestion(), 1500);
+        }
+    }
+    
+    // ========== ORDBOG MED ORDKLASSE + TIDSFORM ==========
+    const detailedDict = {
+        'løber': { type: 'Udsagnsord (verbum)', time: 'Nutid - han/hun/det løber', def: 'At bevæge sig hurtigt til fods' },
+        'løb': { type: 'Udsagnsord (verbum)', time: 'Datid - han/hun/det løb', def: 'Bevægede sig hurtigt til fods (før i tiden)' },
+        'spiser': { type: 'Udsagnsord (verbum)', time: 'Nutid', def: 'At indtage mad' },
+        'spiste': { type: 'Udsagnsord (verbum)', time: 'Datid', def: 'Indtog mad (før i tiden)' },
+        'bog': { type: 'Navneord (substantiv) - fælleskøn (en bog)', time: 'Grundform', def: 'Samling af trykte sider' },
+        'bøger': { type: 'Navneord (substantiv) - flertal', time: 'Flertal', def: 'Flere bøger' },
+        'hus': { type: 'Navneord (substantiv) - intetkøn (et hus)', time: 'Grundform', def: 'Bygning til beboelse' },
+        'smuk': { type: 'Tillægsord (adjektiv)', time: 'Grundform', def: 'Pæn, køn, dejlig at se på' },
+        'hurtig': { type: 'Tillægsord (adjektiv)', time: 'Grundform', def: 'Som bevæger sig med høj hastighed' },
+        'gik': { type: 'Udsagnsord (verbum)', time: 'Datid', def: 'Bevægede sig til fods (før i tiden)' }
+    };
+    
+    function lookupWord() {
+        const word = document.getElementById('dictionaryInput').value.trim().toLowerCase();
+        const out = document.getElementById('dictionaryOutput');
+        if (!word) { out.innerHTML = '<em>Skriv et ord!</em>'; return; }
+        
+        if (detailedDict[word]) {
+            const d = detailedDict[word];
+            out.innerHTML = `
+                <div class="dictionary-word">📖 ${word}</div>
+                <div><span class="word-class">📌 ${d.type}</span></div>
+                <div><span class="word-class">⏰ Tidsform: ${d.time}</span></div>
+                <div style="margin-top:12px;"><strong>📝 Betydning:</strong> ${d.def}</div>
+            `;
+        } else {
+            // Gæt ordklasse baseret på slutning
+            let type = "Ukendt ordklasse";
+            let time = "Ukendt tidsform";
+            if (word.endsWith('er') && !word.endsWith('rer')) type = "Udsagnsord (verbum) - muligvis nutid";
+            else if (word.endsWith('te') || word.endsWith('ede')) { type = "Udsagnsord (verbum)"; time = "Datid"; }
+            else if (word.endsWith('r') && word.length > 3) type = "Navneord (substantiv) eller udsagnsord";
+            else type = "Navneord eller tillægsord";
+            
+            out.innerHTML = `
+                <div class="dictionary-word">📖 ${word}</div>
+                <div><span class="word-class">🔍 ${type}</span></div>
+                <div><span class="word-class">⏰ ${time}</span></div>
+                <div style="margin-top:12px; color:#ffaa00;"><em>Ordet er ikke i den fulde ordbog endnu. Prøv: bog, løber, spiste, smuk, hus</em></div>
+            `;
+        }
+    }
+    
+    function lookupExample(word) {
+        document.getElementById('dictionaryInput').value = word;
+        lookupWord();
+    }
+    
+    // TAB SKIFT
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+    });
+    
+    updateUILanguage();
+</script>
+</body>
+</html>
